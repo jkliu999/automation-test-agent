@@ -1,0 +1,20 @@
+{
+  "name": "automation-test-agent",
+  "version": "0.1.0",
+  "description": "Automation test agent platform inspired by claude-code runtime patterns",
+  "type": "module",
+  "bin": {
+    "auto-test-agent": "./src/cli/index.js"
+  },
+  "scripts": {
+    "start": "node ./src/cli/index.js run --config ./examples/sample-config.json",
+    "analyze": "node ./src/cli/index.js analyze --config ./examples/sample-config.json",
+    "plan": "node ./src/cli/index.js plan --config ./examples/sample-config.json",
+    "generate": "node ./src/cli/index.js generate --config ./examples/sample-config.json",
+    "run": "node ./src/cli/index.js run --config ./examples/sample-config.json",
+    "gate": "node ./src/cli/index.js gate --config ./examples/sample-config.json"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

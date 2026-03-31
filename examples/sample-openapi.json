@@ -1,0 +1,25 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check"
+      }
+    },
+    "/orders": {
+      "post": {
+        "summary": "Create order"
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "summary": "Get order detail"
+      }
+    },
+    "/payments": {
+      "post": {
+        "summary": "Create payment"
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "projectName": "demo-shop",
+  "trigger": "pr",
+  "repoPath": "/Users/alex/documents/project/claude-code",
+  "prdPath": "/Users/alex/projects/automation-test-agent/examples/sample-prd.txt",
+  "openApiPath": "/Users/alex/projects/automation-test-agent/examples/sample-openapi.json",
+  "diffPath": "/Users/alex/projects/automation-test-agent/examples/sample.diff",
+  "outputDir": "/Users/alex/projects/automation-test-agent/artifacts",
+  "baseUrl": "http://127.0.0.1:3456",
+  "apiBaseUrl": "http://127.0.0.1:3456/api",
+  "changedFiles": [
+    "src/order/service.ts",
+    "src/payment/handler.ts",
+    "src/web/pages/checkout.tsx"
+  ],
+  "suites": {
+    "webSmoke": true,
+    "apiRegression": true,
+    "orderPaymentE2E": true,
+    "releaseValidation": true,
+    "dataConsistency": true,
+    "patrol": true
+  },
+  "notifications": [
+    {
+      "type": "stdout"
+    }
+  ],
+  "mockServer": {
+    "enabled": true,
+    "port": 3456,
+    "routes": {
+      "GET /": {
+        "status": 200,
+        "body": "<html><body><h1>demo-shop</h1></body></html>",
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      "GET /login": {
+        "status": 200,
+        "body": "<html><body><form id='login'></form></body></html>",
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      "GET /checkout": {
+        "status": 200,
+        "body": "<html><body><div id='checkout'>checkout</div></body></html>",
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      "GET /health": {
+        "status": 200,
+        "body": "{\"status\":\"ok\"}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      "GET /api/orders/test-id": {
+        "status": 200,
+        "body": "{\"id\":\"test-id\",\"status\":\"PAID_PENDING\"}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      "POST /api/orders": {
+        "status": 201,
+        "body": "{\"id\":\"order-001\",\"status\":\"CREATED\"}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      "POST /api/payments": {
+        "status": 201,
+        "body": "{\"id\":\"payment-001\",\"status\":\"PAID_PENDING\"}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      }
+    }
+  },
+  "web": {
+    "entryPaths": [
+      "/",
+      "/login",
+      "/checkout"
+    ]
+  },
+  "db": {
+    "enabled": false,
+    "shellCommand": ""
+  }
+}
