@@ -6,6 +6,30 @@
   "openApiPath": "/Users/alex/projects/automation-test-agent/examples/sample-openapi.json",
   "diffPath": "/Users/alex/projects/automation-test-agent/examples/sample.diff",
   "outputDir": "/Users/alex/projects/automation-test-agent/artifacts",
+  "llm": {
+    "enabled": false,
+    "provider": "openai-compatible",
+    "model": "gpt-4.1",
+    "baseUrl": "https://api.openai.com/v1",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "temperature": 0.2,
+    "routing": {
+      "analyze": {
+        "enabled": false,
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "baseUrl": "https://api.deepseek.com/v1",
+        "apiKeyEnv": "DEEPSEEK_API_KEY"
+      },
+      "plan": {
+        "enabled": false,
+        "provider": "anthropic",
+        "model": "claude-sonnet-4-5",
+        "baseUrl": "https://api.anthropic.com/v1",
+        "apiKeyEnv": "ANTHROPIC_API_KEY"
+      }
+    }
+  },
   "baseUrl": "http://127.0.0.1:3456",
   "apiBaseUrl": "http://127.0.0.1:3456/api",
   "changedFiles": [

@@ -79,6 +79,67 @@ node ./src/cli/index.js gate --config ./examples/sample-config.json
 - `run`: 生成并执行
 - `gate`: 生成、执行并输出门禁结果
 
+## 多模型配置
+
+系统默认不依赖模型，直接走规则引擎。
+
+如果要启用智能增强，可以在配置中加入：
+
+```json
+{
+  "llm": {
+    "enabled": true,
+    "provider": "openai-compatible",
+    "model": "gpt-4.1",
+    "baseUrl": "https://api.openai.com/v1",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "temperature": 0.2
+  }
+}
+```
+
+当前支持的 provider：
+
+- `openai`
+- `openai-compatible`
+- `deepseek`
+- `qwen`
+- `dashscope`
+- `anthropic`
+
+也支持按阶段路由模型：
+
+```json
+{
+  "llm": {
+    "enabled": true,
+    "routing": {
+      "analyze": {
+        "enabled": true,
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "baseUrl": "https://api.deepseek.com/v1",
+        "apiKeyEnv": "DEEPSEEK_API_KEY"
+      },
+      "plan": {
+        "enabled": true,
+        "provider": "anthropic",
+        "model": "claude-sonnet-4-5",
+        "baseUrl": "https://api.anthropic.com/v1",
+        "apiKeyEnv": "ANTHROPIC_API_KEY"
+      }
+    }
+  }
+}
+```
+
+模型增强当前用于：
+
+- 影响面分析增强
+- 测试计划与额外用例补充
+
+如果模型调用失败，系统会自动回退到规则引擎，不阻塞门禁。
+
 ## 关于 Web 执行器
 
 MVP 不内置 Playwright 依赖。执行逻辑为：
@@ -104,4 +165,3 @@ MVP 不内置 Playwright 依赖。执行逻辑为：
 ## 文档
 
 - [中文架构设计书](/Users/alex/projects/automation-test-agent/docs/architecture-cn.md)
-

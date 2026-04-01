@@ -1,3 +1,7 @@
+import { readText } from '../utils/fs.js'
+import { maybeEnhancePlan } from '../llm/index.js'
+import { mergePlanEnhancement } from '../utils/plan-merge.js'
+
 function buildApiRegressionSuite(config, analysis) {
   const cases = []
   if (analysis.openApi.paths.includes('/health')) {
@@ -148,7 +152,7 @@ function buildPatrolSuite(config) {
   }
 }
 
-export function createTestPlan(config, analysis) {
+export async function createTestPlan(config, analysis) {
   const suites = []
   const enabledSuites = config.suites ?? {}
   const selected = new Set(analysis.recommendedSuites)
@@ -172,11 +176,37 @@ export function createTestPlan(config, analysis) {
     suites.push(buildPatrolSuite(config))
   }
 
-  return {
+  let plan = {
     projectName: config.projectName,
     trigger: config.trigger,
     risk: analysis.risk,
     modules: analysis.modules,
     suites
   }
+
+  let llmEnhancement = null
+  try {
+    const prdText = await readText(config.prdPath, '')
+    llmEnhancement = await maybeEnhancePlan(config, {
+      projectName: config.projectName,
+      analysis,
+      plan,
+      prdText
+    })
+  } catch (error) {
+    llmEnhancement = {
+      error: error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  if (llmEnhancement && !llmEnhancement.error) {
+    plan = mergePlanEnhancement(plan, llmEnhancement)
+    plan.llmEnhancement = llmEnhancement
+  }
+
+  if (llmEnhancement?.error) {
+    plan.llmEnhancementError = llmEnhancement.error
+  }
+
+  return plan
 }

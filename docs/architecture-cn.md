@@ -108,6 +108,20 @@ flowchart TD
 - DB 校验定义
 - 巡检定义
 
+### 4.4.1 LLM Provider Layer
+
+为了支持不同模型，这个项目增加了一层独立模型适配层，而不是把模型调用写死在分析器或规划器中。
+
+模型层有两个目标：
+
+- 支持多模型、多供应商切换
+- 模型不可用时自动回退到规则引擎
+
+当前增强点：
+
+- `Impact Analyzer`：增强风险判断、模块识别、推荐套件
+- `Case Planner`：补充额外用例和测试说明
+
 ### 4.5 Execution Engine
 
 统一调度各执行器：
@@ -196,6 +210,56 @@ flowchart TD
 | `messageQueue` | 测试任务与结果总线 |
 | `memory` | 测试规则与历史失败库 |
 
+## 8.1 模型配置设计
+
+基础配置：
+
+```json
+{
+  "llm": {
+    "enabled": true,
+    "provider": "openai-compatible",
+    "model": "gpt-4.1",
+    "baseUrl": "https://api.openai.com/v1",
+    "apiKeyEnv": "OPENAI_API_KEY"
+  }
+}
+```
+
+按阶段路由：
+
+```json
+{
+  "llm": {
+    "enabled": true,
+    "routing": {
+      "analyze": {
+        "enabled": true,
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "baseUrl": "https://api.deepseek.com/v1",
+        "apiKeyEnv": "DEEPSEEK_API_KEY"
+      },
+      "plan": {
+        "enabled": true,
+        "provider": "anthropic",
+        "model": "claude-sonnet-4-5",
+        "baseUrl": "https://api.anthropic.com/v1",
+        "apiKeyEnv": "ANTHROPIC_API_KEY"
+      }
+    }
+  }
+}
+```
+
+兼容范围：
+
+- OpenAI
+- Anthropic
+- DeepSeek
+- Qwen / DashScope
+- 任何 OpenAI 协议兼容网关
+
 ## 9. MVP 边界
 
 本版本的边界是：
@@ -212,4 +276,3 @@ flowchart TD
 - 增加企业微信/钉钉通知适配器
 - 增加历史失败归因与 flaky 管理
 - 增加 LSP/AST 级变更影响分析
-

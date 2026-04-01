@@ -21,7 +21,7 @@ export async function runAnalyze(config) {
 }
 
 export async function runPlan(config, analysis) {
-  const plan = createTestPlan(config, analysis)
+  const plan = await createTestPlan(config, analysis)
   await writeJson(path.join(config.outputDir, 'test-plan.json'), plan)
   return plan
 }

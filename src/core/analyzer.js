@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { listFiles, readJson, readText } from '../utils/fs.js'
+import { maybeEnhanceAnalysis } from '../llm/index.js'
 
 const MODULE_KEYWORDS = {
   order: ['order', 'checkout', 'cart'],
@@ -122,15 +123,61 @@ export async function analyzeProject(config) {
   })
   const risk = inferRisk(modules, changedFiles)
 
+  const baseline = {
+    modules,
+    risk,
+    recommendedSuites
+  }
+
+  let llmEnhancement = null
+  try {
+    llmEnhancement = await maybeEnhanceAnalysis(config, {
+      projectName: config.projectName,
+      trigger: config.trigger,
+      baseline,
+      changedFiles,
+      openApiPaths: openApi.paths,
+      prdText
+    })
+  } catch (error) {
+    llmEnhancement = {
+      error: error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  const finalModules = [
+    ...new Set([
+      ...modules,
+      ...((llmEnhancement?.modules ?? []).filter(Boolean))
+    ])
+  ].sort()
+  const finalRecommendedSuites = [
+    ...new Set([
+      ...recommendedSuites,
+      ...((llmEnhancement?.recommendedSuites ?? []).filter(Boolean))
+    ])
+  ]
+  const finalRisk =
+    llmEnhancement?.risk === 'low' ||
+    llmEnhancement?.risk === 'medium' ||
+    llmEnhancement?.risk === 'high'
+      ? llmEnhancement.risk
+      : risk
+
   return {
     projectName: config.projectName,
     trigger: config.trigger,
     repoPath: config.repoPath,
     changedFiles,
-    modules,
-    risk,
+    modules: finalModules,
+    risk: finalRisk,
     openApi,
-    recommendedSuites,
+    recommendedSuites: finalRecommendedSuites,
+    notableFlows: llmEnhancement?.notableFlows ?? [],
+    assumptions: llmEnhancement?.assumptions ?? [],
+    llmEnhancement:
+      llmEnhancement && !llmEnhancement.error ? llmEnhancement : undefined,
+    llmEnhancementError: llmEnhancement?.error,
     summary: {
       changedFileCount: changedFiles.length,
       repoFileSample: repoRelative.slice(0, 50)
